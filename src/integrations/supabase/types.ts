@@ -21,16 +21,17 @@ export type Database = {
           cargo: string
           criado_em: string
           id: string
-          metas: Json
+          metas: NonNullable<Json>
           nome: string
         }
+        ComputedFields: never
         Insert: {
           candidato_id: string
           candidato_nome: string
           cargo: string
           criado_em?: string
           id?: string
-          metas?: Json
+          metas?: NonNullable<Json>
           nome: string
         }
         Update: {
@@ -39,7 +40,7 @@ export type Database = {
           cargo?: string
           criado_em?: string
           id?: string
-          metas?: Json
+          metas?: NonNullable<Json>
           nome?: string
         }
         Relationships: []
