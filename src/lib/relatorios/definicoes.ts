@@ -810,6 +810,69 @@ add({
 });
 
 add({
+  id: "dossie-territorios",
+  grupo: "Candidatos",
+  titulo: "Candidato por Território de Identidade",
+  desc: "Resumo dos territórios e cidades agrupadas, com subtotais, principais redutos e liderança municipal.",
+  controles: ["cand", "territorios"],
+  padrao: {},
+  gerar(B, st) {
+    const ref = B.candPorId.get(st.cand ?? "") ?? B.candPorId.get(candidatoPadrao(B));
+    if (!ref) return [{ tipo: "aviso", texto: "Escolha um candidato." }];
+    const { c, i, slug } = ref;
+    const d = B.cargos[slug];
+    const partes = partesEscopo(st.escopos ?? st.escopo).filter((p) => p.startsWith("ti:"));
+    const escolhidos = new Set(partes.map((p) => p.slice(3)));
+    const votos = mapaVotos(d.votos[i] ?? []);
+    const ranking = rankPorMunicipio(d);
+    const cidades = B.muns.flatMap((m, mi) => {
+      if (escolhidos.size && !escolhidos.has(m.ti ?? "")) return [];
+      const v = votos.get(mi) ?? 0;
+      const top = ranking.get(mi)?.[0];
+      const lider = top ? d.cargo.candidatos[top[1]] : undefined;
+      return [{ mi, territorio: m.ti ?? "Sem território", v, vv: d.stats[mi]?.[E.vv] ?? 0,
+        pos: v ? posicaoNoMunicipio(d, i, mi) : null, lider, liderV: top?.[0] ?? 0 }];
+    });
+    const grupos = [...new Set(cidades.map((x) => x.territorio))].map((nome) => {
+      const lista = cidades.filter((x) => x.territorio === nome).sort((a, b) => b.v - a.v || (B.muns[a.mi]?.nome ?? "").localeCompare(B.muns[b.mi]?.nome ?? "", "pt-BR"));
+      return { nome, lista, votos: lista.reduce((s, x) => s + x.v, 0),
+        comVoto: lista.filter((x) => x.v > 0).length,
+        primeiro: lista.filter((x) => x.pos === 1).length,
+        top3: lista.filter((x) => x.pos != null && x.pos <= 3).length };
+    }).sort((a, b) => b.votos - a.votos || a.nome.localeCompare(b.nome, "pt-BR"));
+    const total = cidades.reduce((s, x) => s + x.v, 0);
+    const nomeRecorte = partes.length ? nomesCompactos(B, partes, "territórios") : "Bahia inteira";
+    const blocos: Bloco[] = [
+      { tipo: "destaque", kicker: `${d.cargo.nome} · ${c.partido} · nº ${c.n} · ${nomeRecorte}`,
+        titulo: c.nome, sub: c.nomeCompleto, sit: vSit(c), candidato: c.id },
+      ...avisosCargo(B, d),
+      { tipo: "numeros", itens: [
+        { rotulo: "Votos no recorte", valor: nf(total), sub: `${fmtPct(razao(total, c.votos), 1)} dos votos do candidato na BA` },
+        { rotulo: "Municípios", valor: nf(cidades.length), sub: `com voto em ${nf(cidades.filter((x) => x.v > 0).length)}` },
+        { rotulo: "1º lugar em", valor: nf(cidades.filter((x) => x.pos === 1).length), sub: "municípios" },
+        { rotulo: "Territórios", valor: nf(grupos.length) },
+      ] },
+      { tipo: "nota", texto: "% do total usa os votos do candidato nos territórios selecionados; % válidos usa os votos válidos do cargo em cada cidade. Posição e liderança são do mesmo cargo e turno." },
+      { tipo: "tabela", titulo: "Resumo por território", arquivo: arquivo("resumo-territorios", c.nome),
+        colunas: [col("Território", "texto"), col("Municípios", "int"), col("Com voto", "int"), col("Votos", "int"), col("% do total", "pct", { casas: 1 }), col("1º lugar", "int"), col("Top 3", "int")],
+        linhas: grupos.map((g) => [g.nome, g.lista.length, g.comVoto, g.votos, razao(g.votos, total), g.primeiro, g.top3]), ordem: [3, true] },
+    ];
+    grupos.forEach((g, k) => {
+      const reduto = g.lista.find((x) => x.v > 0);
+      blocos.push(
+        { tipo: "nota", manterComProximo: true, texto: `${k + 1}. ${g.nome} · ${nf(g.votos)} votos · ${fmtPct(razao(g.votos, total), 1)} do total · ${g.lista.length} municípios · 1º lugar em ${g.primeiro}${reduto ? ` · Principal cidade: ${B.muns[reduto.mi]?.nome} (${nf(reduto.v)} votos)` : " · Sem votos"}` },
+        { tipo: "tabela", titulo: `${g.nome} — cidade a cidade`, arquivo: arquivo("cidades-territorio", c.nome, g.nome),
+          busca: g.lista.length > 10, ordem: [1, true],
+          colunas: [col("Município", "mun"), col("Votos", "int"), col("% válidos", "pct"), col("Posição", "pos"), col("% do total", "pct"), col("Mais votado", "texto"), col("Dif. p/ 1º", "dif")],
+          linhas: g.lista.map((x) => [vMun(B, x.mi), x.v, razao(x.v, x.vv), x.pos, razao(x.v, total), x.lider ? rotuloCand(x.lider) : "–", x.v - x.liderV]) },
+        { tipo: "nota", texto: `Subtotal ${g.nome}: ${nf(g.votos)} votos · ${fmtPct(razao(g.votos, total), 2)} do total.` },
+      );
+    });
+    return blocos;
+  },
+});
+
+add({
   id: "conc",
   grupo: "Candidatos",
   titulo: "Concentração de votos",

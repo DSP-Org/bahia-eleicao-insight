@@ -25,3 +25,5 @@
 - Second-round Presidente is a separate cargo slug `presidente-2t` (scripts/gerar-2turno.mjs) with candidate ids suffixed `-2t`, because TSE reuses candidate codes across rounds and first-round data must stay untouched.
 - Territory evolution uses separate standard table blocks for each candidate's votes and valid-vote shares, followed by turnout and abstention; this keeps exports aligned with the screen and prevents mixing denominators in a wide table.
 - Dossiê 2 unions selected territory scopes with explicit municipalities and honors legacy single-territory links; using one deduplicated set keeps screen and exports consistent without changing other reports.
+- The candidate-by-territory dossier is a separate catalog entry using standard summary and municipal table blocks; this preserves existing dossiers and shares filtered calculations across screen, CSV and PDF.
+- Territorial introduction notes opt into PDF keep-with-next spacing so they remain with their municipal table instead of becoming orphaned at a page bottom.

@@ -31,7 +31,7 @@ export type BlocoTabela = {
 export type Bloco =
   | { tipo: "numeros"; itens: { rotulo: string; valor: string; sub?: string }[] }
   | { tipo: "aviso"; texto: string }
-  | { tipo: "nota"; texto: string }
+  | { tipo: "nota"; texto: string; manterComProximo?: boolean }
   | {
       tipo: "destaque";
       kicker: string;

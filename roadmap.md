@@ -1,4 +1,5 @@
 # Tasks
+- [x] Create candidate-by-territory dossier with summary, grouped cities and exports; verify calculations, phone and PDF.
 - [x] Add territory checkboxes to Dossiê 2, preserving municipality selection and verify filtered results.
 - [x] Simplify Evolução por território into focused candidate and turnout tables, preserving both reports and selected cuts; verify screen, CSV and PDF.
 - [x] Add both-finalists / Lula-only / Flávio-only selection to territory evolution and verify filtered comparisons.
@@ -18,7 +19,7 @@
 - [x] Make report PDFs choose portrait or landscape according to content width and visually verify representative exports.
 - [x] Prefer portrait using measured table content and wrapped headers; verify all voting-place report PDFs and preserve existing reports.
 - [x] Relatórios 2º turno: Evolução 1º→2º e Viradas por turno (Presidente)
-- [ ] Urnas/locais do 2º turno quando o TSE publicar votacao_secao do 2º turno
+- [x] Urnas/locais do 2º turno quando o TSE publicar votacao_secao do 2º turno
 - [x] 2º turno: mapa de evolução, cartões 1º × 2º turno nos Indicadores, ligação entre turnos na página do candidato
 - [x] Dossiê 2: subtítulo/kicker simplificado para contagem ("N territórios")
 - [x] Dossiê 2: botões "Marcar todas" e "Desmarcar todas" nos territórios

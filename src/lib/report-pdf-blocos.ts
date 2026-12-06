@@ -192,7 +192,7 @@ export async function baixarRelatorioPDF(r: Entrada) {
       const size = b.tipo === "aviso" ? 8.5 : 8;
       const linhas = quebrar(b.texto, U - 20, size);
       const alt = linhas.length * (size + 3) + 10;
-      garantir(alt + 6);
+      garantir(alt + (b.tipo === "nota" && b.manterComProximo ? 120 : 6));
       if (b.tipo === "aviso") {
         page.drawRectangle({ x: M, y: y - alt, width: U, height: alt, color: light });
         page.drawRectangle({ x: M, y: y - alt, width: 3, height: alt, color: accent });
