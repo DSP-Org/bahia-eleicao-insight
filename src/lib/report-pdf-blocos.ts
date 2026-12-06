@@ -132,17 +132,18 @@ export async function baixarRelatorioPDF(r: Entrada) {
 
   doc.removePage(0);
   novaPagina();
-  escrever(page, `RELATÓRIO · ${r.grupo.toUpperCase()}`, M, y - 6, 9, true, accent);
-  y -= 38;
-  for (const l of quebrar(r.titulo, U, 24, bold)) {
-    escrever(page, l, M, y, 24, true);
-    y -= 28;
+  // A abertura é discreta: o nome do candidato (bloco destaque) é o destaque visual da página.
+  escrever(page, `RELATÓRIO · ${r.grupo.toUpperCase()}`, M, y - 6, 8, true, accent);
+  y -= 18;
+  for (const l of quebrar(r.titulo, U, 14, bold)) {
+    escrever(page, l, M, y, 14, true);
+    y -= 17;
   }
-  for (const l of quebrar(`${r.filtros} · Bahia · 1º turno · 04/10/2026`, U, 11)) {
-    escrever(page, l, M, y, 11, false, muted);
-    y -= 15;
+  for (const l of quebrar(`${r.filtros} · Bahia · 1º turno · 04/10/2026`, U, 9)) {
+    escrever(page, l, M, y, 9, false, muted);
+    y -= 12;
   }
-  y -= 14;
+  y -= 12;
 
   for (const b of r.blocos) {
     if (b.tipo === "destaque") {
